@@ -80,9 +80,11 @@ func (parser *Parser) adts(src []byte, w io.Writer) error {
 	parser.adtsHeader[2] &= 0x00
 	parser.adtsHeader[2] |= (parser.cfgInfo.objectType - 1) << 6
 	parser.adtsHeader[2] |= parser.cfgInfo.sampleRate << 2
+	// channel_configuration is 3 bits split across bytes 2 and 3 (ISO/IEC 14496-3 1.A.2.2).
+	parser.adtsHeader[2] |= (parser.cfgInfo.channel >> 2) & 0x01
 
 	parser.adtsHeader[3] &= 0x00
-	parser.adtsHeader[3] |= (parser.cfgInfo.channel << 2) << 4
+	parser.adtsHeader[3] |= (parser.cfgInfo.channel & 0x03) << 6
 	parser.adtsHeader[3] |= byte((frameLen >> 11) & 0x03)
 
 	parser.adtsHeader[4] &= 0x00
