@@ -91,3 +91,30 @@ func TestSampleRate(t *testing.T) {
 		})
 	}
 }
+
+func TestADTSChannelConfiguration(t *testing.T) {
+	tests := []struct {
+		name    string
+		channel byte
+	}{
+		{name: "mono", channel: 1},
+		{name: "stereo", channel: 2},
+		{name: "5.1", channel: 6},
+		{name: "7.1", channel: 7},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := NewParser()
+			// AudioSpecificConfig for AAC-LC, 48 kHz with the given channel configuration.
+			require.NoError(t, p.Parse([]byte{0x11, 0x80 | tt.channel<<3}, av.AACSeqHdr, nil))
+
+			var buf bytes.Buffer
+			require.NoError(t, p.Parse([]byte{0xab}, av.AACRaw, &buf))
+			h := buf.Bytes()[:adtsHeaderLen]
+
+			assert.Equal(t, int(tt.channel), int(h[2]&0x01)<<2|int(h[3]>>6), "channel configuration")
+			assert.Equal(t, 1, int(h[2]>>6), "profile (object type - 1)")
+			assert.Equal(t, 3, int(h[2]>>2)&0x0f, "sampling frequency index")
+		})
+	}
+}
