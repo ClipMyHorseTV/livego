@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-21
+
 ### Fixed
 
 - STR-2060 - AAC audio with more than 3 channels (e.g. 5.1) was written with a wrong ADTS channel configuration and could not be decoded; the channel configuration is now written correctly.
